@@ -1,0 +1,13 @@
+---
+- name: Install Java on multiple target hosts from network share
+  hosts: "{{ target_hosts }}"
+  gather_facts: false
+  vars_files:
+    - vars/static.yaml
+  vars:
+    java_vendor: "{{ java_vendor | default('zulu') }}"
+    java_arch: "{{ java_arch | default('x64') }}"
+    force_reinstall: "{{ force_reinstall | default(false) }}"
+    set_env_vars: "{{ set_env_vars | default(true) }}"
+  roles:
+    - role: java_installer

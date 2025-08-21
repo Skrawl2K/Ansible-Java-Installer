@@ -1,0 +1,13 @@
+---
+
+#! Fallback options in case of no provided extra vars via API !!!
+# roles/java_installer/defaults/main.yaml
+
+# Path to shared Java installer directory (can be overwritten by extra_vars)
+#java_source_base: "\\\\network-share\\jdk"
+
+# Default version to install (can be overridden)
+#java_version: "jdk-17"
+
+# Base install location on the target host
+#java_target_base: "C:\\Program Files\\Java"

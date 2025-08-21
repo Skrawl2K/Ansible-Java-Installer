@@ -1,0 +1,51 @@
+---
+- name: Install Java from network share (ZIP version)
+  hosts: "{{ target_host }}"
+  gather_facts: false
+  vars:
+    java_target_path: "{{ java_target_base }}\\{{ java_version }}"
+    java_zip_filename: "{{ java_version }}.zip"
+    java_source_path: "{{ java_source_base }}\\{{ java_version }}\\{{ java_zip_filename }}"
+    local_zip_path: "C:\\Temp\\{{ java_zip_filename }}"
+
+  tasks:
+    - name: Ensure C:\Temp exists
+      win_file:
+        path: C:\Temp
+        state: directory
+
+    - name: Ensure target Java folder exists
+      win_file:
+        path: "{{ java_target_path }}"
+        state: directory
+
+    - name: Copy Java ZIP from network share
+      win_copy:
+        src: "{{ java_source_path }}"
+        dest: "{{ local_zip_path }}"
+      ignore_errors: false
+
+    - name: Extract Java ZIP to target directory
+      win_unzip:
+        src: "{{ local_zip_path }}"
+        dest: "{{ java_target_path }}"
+        removes: "{{ java_target_path }}\\bin\\java.exe"  # avoids re-extracting if already done
+        delete_archive: false
+
+    - name: Set JAVA_HOME environment variable
+      win_environment:
+        state: present
+        name: JAVA_HOME
+        value: "{{ java_target_path }}"
+        level: machine
+
+    - name: Add Java bin to system PATH
+      win_path:
+        elements:
+          - "{{ java_target_path }}\\bin"
+
+    - name: Cleanup — remove ZIP archive (optional)
+      win_file:
+        path: "{{ local_zip_path }}"
+        state: absent
+
